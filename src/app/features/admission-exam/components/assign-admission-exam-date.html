@@ -1,0 +1,83 @@
+<h2 mat-dialog-title class="dialog-title">
+    <span class="dialog-title-icon">
+        <mat-icon>{{ 'supervisor_account' }}</mat-icon>
+    </span>
+    <span class="dialog-title-text">
+        <strong>{{title}}</strong>
+        <small>
+            Completa la información para registrar una nueva solicitud
+        </small>
+    </span>
+</h2>
+
+<mat-dialog-content>
+    <form [formGroup]="assignAdmissionExamDateForm">
+        <div class="form-input-container">
+            <mat-form-field>
+                <input formControlName="lastName" matInput placeholder="Apellidos" required>
+            </mat-form-field>
+        </div>
+        <div class="form-input-container">
+            <mat-form-field>
+                <input formControlName="firstName" matInput placeholder="Nombres" required>
+            </mat-form-field>
+        </div>
+        <div class="form-input-container">
+            <mat-form-field>
+                <input formControlName="address" matInput placeholder="Dirección" required>
+            </mat-form-field>
+        </div>
+        <div class="form-input-container">
+            <mat-form-field>
+                <input formControlName="phone" matInput placeholder="Telefono" required>
+            </mat-form-field>
+        </div>
+        <div class="form-input-container">
+            <mat-form-field>
+                <input formControlName="email" matInput placeholder="Email" required>
+            </mat-form-field>
+        </div>
+        <div class="form-input-container">
+            <mat-form-field>
+                <mat-label>Fecha examen</mat-label>
+                <mat-select formControlName="examId">
+                    <mat-option *ngFor="let admissionExam of admissionExams" [value]="admissionExam.examId">
+                        {{admissionExam.examDate}}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
+        <div class="form-input-container">
+            <mat-form-field>
+                <mat-label>Carrera Técnica</mat-label>
+                <mat-select formControlName="careerId">
+                    <mat-option *ngFor="let career of careers" [value]="career.careerId">
+                        {{career.name}}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
+        <div class="form-input-container">
+            <mat-form-field>
+                <mat-label>Jornada</mat-label>
+                <mat-select formControlName="scheduleId">
+                    <mat-option *ngFor="let schedule of schedules" [value]="schedule.scheduleId">
+                        {{schedule.prefix}} - {{schedule.description}}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>            
+        </div>
+    </form>
+</mat-dialog-content>
+
+
+<mat-dialog-actions align="end" class="form-dialog-actions">
+    <button mat-flat-button color="primary" type="submit" form="roleForm"
+        [disabled]="assignAdmissionExamDateForm.invalid">
+        <mat-icon>save</mat-icon>
+        Enviar solicitud
+    </button>
+    <button mat-stroked-button type="button" (click)="onCancel()">
+        <mat-icon>close</mat-icon>Cancelar
+    </button>
+</mat-dialog-actions>

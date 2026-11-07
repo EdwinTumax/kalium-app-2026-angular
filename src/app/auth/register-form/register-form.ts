@@ -28,9 +28,11 @@ export class RegisterForm implements OnInit {
   registerForm!: FormGroup;
   user: User = new User();
   status: any;
+  careerId: any;
 
   constructor(private formBuilder: FormBuilder, private router: Router, private activatedRoute: ActivatedRoute, private authService: AuthService) {
     this.status = this.activatedRoute.snapshot.paramMap.get('status') ? this.activatedRoute.snapshot.paramMap.get('status') : '';
+    this.careerId = this.activatedRoute.snapshot.paramMap.get('careerId') ? this.activatedRoute.snapshot.paramMap.get('careerId') : '';
   }
 
   ngOnInit(): void {
@@ -70,7 +72,7 @@ export class RegisterForm implements OnInit {
         }).then(handlerResult => {
           if (handlerResult.isConfirmed) {
             if (this.status) {
-              this.router.navigate(['admissionExam']);
+              this.router.navigate([`admissionExam/${this.careerId}`]);
             }
           }
         });

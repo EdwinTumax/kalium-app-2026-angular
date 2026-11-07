@@ -11,6 +11,8 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { AdmissionExamenService } from '../../../services/admission-examen-service';
 import { AuthService } from '../../../services/auth-service';
+import { AssignAdmissionExamDate } from './assign-admission-exam-date';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-admision-exam',
@@ -33,15 +35,17 @@ import { AuthService } from '../../../services/auth-service';
 export class AdmisionExam implements OnInit {
   displayColumns: string[] = ['No', 'FechaExamen','Acciones'];
   dataSource = new MatTableDataSource<AdmisionExam>();
+  careerId: any;
 
   @ViewChild(MatPaginator)
   paginator!: MatPaginator
 
-  constructor(private admissionExamService: AdmissionExamenService, private dialogForm: MatDialog, public authService: AuthService) {
-
+  constructor(private activatedRoute: ActivatedRoute, private admissionExamService: AdmissionExamenService, private dialogForm: MatDialog, public authService: AuthService) {
+    this.careerId = this.activatedRoute.snapshot.paramMap.get('careerId') ? this.activatedRoute.snapshot.paramMap.get('careerId') : '';
   }
 
   ngOnInit(): void {
+    
     this.getAdmissionExam();
   }
 
@@ -62,7 +66,7 @@ export class AdmisionExam implements OnInit {
   }
 
   assignmentAdmisionExam(id: string): void {
-
+    this.dialogForm.open(AssignAdmissionExamDate, {width: '450px', data: {examId: id, careerId: this.careerId}});
   }
 
   openFormCreateAdmissionExam(): void {

@@ -81,7 +81,7 @@ export class Dashboard implements OnInit {
         text: "Vemos que no has iniciado sesión o no tienes una cuenta creada, agradecemos que puedas iniciar o crear tu cuenta en la siguiente ventana",
         footer: '<a href="#">Kalum v1.0.0</a>'
       }).then(response => {
-        this.router.navigate(['/login/guest'])
+        this.router.navigate([`/login/guest/${career.careerId}`])
       });
     }
     console.log('Carrera seleccionada:', career);

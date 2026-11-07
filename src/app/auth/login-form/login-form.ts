@@ -27,9 +27,11 @@ export class LoginForm implements OnInit {
   loginForm!: FormGroup;
   login: Login = new Login();
   status: any;
+  careerId: any;
 
   constructor(private formBuilder: FormBuilder, private router: Router, private authService: AuthService, private activatedRoute: ActivatedRoute) {
     this.status = this.activatedRoute.snapshot.paramMap.get('status') ? this.activatedRoute.snapshot.paramMap.get('status') : '';
+    this.careerId = this.activatedRoute.snapshot.paramMap.get('careerId') ? this.activatedRoute.snapshot.paramMap.get('careerId') : '';
   }
 
   ngOnInit(): void {
@@ -73,7 +75,7 @@ export class LoginForm implements OnInit {
 
   onRegister() {
     if(this.status) {
-      this.router.navigate(['/register/status'])
+      this.router.navigate([`/register/status/${this.careerId}`])
     } else {
       this.router.navigate(['/register'])
     }
