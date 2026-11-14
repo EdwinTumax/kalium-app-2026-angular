@@ -72,8 +72,8 @@
 
 
 <mat-dialog-actions align="end" class="form-dialog-actions">
-    <button mat-flat-button color="primary" type="submit" form="roleForm"
-        [disabled]="assignAdmissionExamDateForm.invalid">
+    <button mat-flat-button color="primary" type="button" form="roleForm"
+        [disabled]="assignAdmissionExamDateForm.invalid" (click)="sendOrder()">
         <mat-icon>save</mat-icon>
         Enviar solicitud
     </button>

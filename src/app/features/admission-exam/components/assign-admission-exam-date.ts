@@ -19,6 +19,7 @@ import { AdmisionExam } from '../models/admision-exam.model';
 import { TechnicalCareerService } from '../../../services/technical-career-service';
 import { ScheduleService } from '../../../services/schedule-service';
 import { AdmissionExamenService } from '../../../services/admission-examen-service';
+import { ApplicantService } from '../../../services/applicant-service';
 
 @Component({
   selector: 'app-assign-admission-exam-date',
@@ -49,7 +50,7 @@ export class AssignAdmissionExamDate implements OnInit {
   schedules: Schedule[] = [];
   admissionExams: AdmisionExam[] = [];
 
-  constructor(private admissionExamService: AdmissionExamenService, private scheduleService: ScheduleService, private technicalCareersService: TechnicalCareerService, private formBuilder: FormBuilder, private dialogRefAssignAdmissionExamDate: MatDialogRef<AssignAdmissionExamDate>, @Inject(MAT_DIALOG_DATA) public data: any) {
+  constructor(private applicantService: ApplicantService, private admissionExamService: AdmissionExamenService, private scheduleService: ScheduleService, private technicalCareersService: TechnicalCareerService, private formBuilder: FormBuilder, private dialogRefAssignAdmissionExamDate: MatDialogRef<AssignAdmissionExamDate>, @Inject(MAT_DIALOG_DATA) public data: any) {
 
     this.assignAdmissionExamDateForm = this.formBuilder.group({
       lastName: ['', Validators.required],
@@ -58,38 +59,38 @@ export class AssignAdmissionExamDate implements OnInit {
       phone: ['', Validators.required],
       email: ['', Validators.required],
       examId: [data != null ? data.examId : '', Validators.required],
-      careerId: [ data != null ? data.careerId : '', Validators.required],
+      careerId: [data != null ? data.careerId : '', Validators.required],
       scheduleId: ['', Validators.required]
     });
 
   }
 
   ngOnInit(): void {
-        try {
-          this.technicalCareersService.getTechnicalCareers().subscribe((response) => {
-            console.log(response);
-            this.careers = response.data;
-          });
+    try {
+      this.technicalCareersService.getTechnicalCareers().subscribe((response) => {
+        console.log(response);
+        this.careers = response.data;
+      });
 
-          this.admissionExamService.getAdmissionExam().subscribe((response) => {
-            console.log(response);
-            this.admissionExams = response.data;
-          });
+      this.admissionExamService.getAdmissionExam().subscribe((response) => {
+        console.log(response);
+        this.admissionExams = response.data;
+      });
 
-          this.scheduleService.getSchedules().subscribe((response) => {
-            console.log(response);
-            this.schedules = response.data;
-          });
-          
-        } catch (error) {
-          Swal.fire({
-            icon: "error",
-            title: "Solicitud de examen de admisión",
-            text: `${error}`,
-            footer: "<a href=\"#\">Why do I have this issue?</a>"
-          }
-          );
-        }        
+      this.scheduleService.getSchedules().subscribe((response) => {
+        console.log(response);
+        this.schedules = response.data;
+      });
+
+    } catch (error) {
+      Swal.fire({
+        icon: "error",
+        title: "Solicitud de examen de admisión",
+        text: `${error}`,
+        footer: "<a href=\"#\">Why do I have this issue?</a>"
+      }
+      );
+    }
   }
 
   sendOrder(): void {
@@ -99,22 +100,34 @@ export class AssignAdmissionExamDate implements OnInit {
     this.fileRequest.phone = this.assignAdmissionExamDateForm.get('phone')?.value;
     this.fileRequest.email = this.assignAdmissionExamDateForm.get('email')?.value;
     this.fileRequest.status = 'NO_ASIGNADO',
-    this.fileRequest.examId = this.assignAdmissionExamDateForm.get('examId')?.value;
+      this.fileRequest.examId = this.assignAdmissionExamDateForm.get('examId')?.value;
     this.fileRequest.careerId = this.assignAdmissionExamDateForm.get('careerId')?.value;
     this.fileRequest.scheduleId = this.assignAdmissionExamDateForm.get('scheduleId')?.value;
-    Swal.fire({
-      icon: 'success',
-      title: 'Solicitud de examen de admisión',
-      text: 'La información fue recibida exitosamente, pronto se enviará un correo con la información necesaria.',
-      footer: 'Kalum v1.0.0'
-    }).then(response => {
-      if(response.isConfirmed) {
-        this.dialogRefAssignAdmissionExamDate.close(0);
+    this.applicantService.sendOrderCandidate(this.fileRequest).subscribe((response: any) => {
+      if (response.success) {
+        Swal.fire({
+          icon: 'success',
+          title: 'Solicitud de examen de admisión',
+          text: 'La información fue recibida exitosamente, pronto se enviará un correo con la información necesaria.',
+          footer: 'Kalum v1.0.0'
+        }).then(response => {
+          if (response.isConfirmed) {
+            this.dialogRefAssignAdmissionExamDate.close(0);
+          }
+        });
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Solicitud de examen de admisión',
+          text: response?.message,
+          footer: 'Kalum v1.0.0'
+        });
       }
     });
+
   }
 
-  onCancel() : void {
+  onCancel(): void {
     this.dialogRefAssignAdmissionExamDate.close(0);
   }
 
