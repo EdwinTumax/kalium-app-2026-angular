@@ -20,6 +20,8 @@ import { TechnicalCareerService } from '../../../services/technical-career-servi
 import { ScheduleService } from '../../../services/schedule-service';
 import { AdmissionExamenService } from '../../../services/admission-examen-service';
 import { ApplicantService } from '../../../services/applicant-service';
+import { EntityData } from '../models/entity-data.model';
+import { AuthService } from '../../../services/auth-service';
 
 @Component({
   selector: 'app-assign-admission-exam-date',
@@ -41,8 +43,7 @@ import { ApplicantService } from '../../../services/applicant-service';
   styles: ``,
 })
 export class AssignAdmissionExamDate implements OnInit {
-
-  fileRequest: FileRequest = new FileRequest();
+  entityData: EntityData = new EntityData();
   public assignAdmissionExamDateForm: FormGroup;
   title: string = 'Solicitud de examen de admisión'
 
@@ -50,7 +51,7 @@ export class AssignAdmissionExamDate implements OnInit {
   schedules: Schedule[] = [];
   admissionExams: AdmisionExam[] = [];
 
-  constructor(private applicantService: ApplicantService, private admissionExamService: AdmissionExamenService, private scheduleService: ScheduleService, private technicalCareersService: TechnicalCareerService, private formBuilder: FormBuilder, private dialogRefAssignAdmissionExamDate: MatDialogRef<AssignAdmissionExamDate>, @Inject(MAT_DIALOG_DATA) public data: any) {
+  constructor(private authService: AuthService, private applicantService: ApplicantService, private admissionExamService: AdmissionExamenService, private scheduleService: ScheduleService, private technicalCareersService: TechnicalCareerService, private formBuilder: FormBuilder, private dialogRefAssignAdmissionExamDate: MatDialogRef<AssignAdmissionExamDate>, @Inject(MAT_DIALOG_DATA) public data: any) {
 
     this.assignAdmissionExamDateForm = this.formBuilder.group({
       lastName: ['', Validators.required],
@@ -94,16 +95,24 @@ export class AssignAdmissionExamDate implements OnInit {
   }
 
   sendOrder(): void {
-    this.fileRequest.lastName = this.assignAdmissionExamDateForm.get('lastName')?.value;
-    this.fileRequest.firstName = this.assignAdmissionExamDateForm.get('firstName')?.value;
-    this.fileRequest.address = this.assignAdmissionExamDateForm.get('address')?.value;
-    this.fileRequest.phone = this.assignAdmissionExamDateForm.get('phone')?.value;
-    this.fileRequest.email = this.assignAdmissionExamDateForm.get('email')?.value;
-    this.fileRequest.status = 'NO_ASIGNADO',
-      this.fileRequest.examId = this.assignAdmissionExamDateForm.get('examId')?.value;
-    this.fileRequest.careerId = this.assignAdmissionExamDateForm.get('careerId')?.value;
-    this.fileRequest.scheduleId = this.assignAdmissionExamDateForm.get('scheduleId')?.value;
-    this.applicantService.sendOrderCandidate(this.fileRequest).subscribe((response: any) => {
+    
+    this.entityData.lastName = this.assignAdmissionExamDateForm.get('lastName')?.value;
+    this.entityData.firstName = this.assignAdmissionExamDateForm.get('firstName')?.value;
+    this.entityData.address = this.assignAdmissionExamDateForm.get('address')?.value;
+    this.entityData.phone = this.assignAdmissionExamDateForm.get('phone')?.value;
+    this.entityData.email = this.assignAdmissionExamDateForm.get('email')?.value;
+    this.entityData.status = 'NO_ASIGNADO',
+    this.entityData.examId = this.assignAdmissionExamDateForm.get('examId')?.value;
+    this.entityData.careerId = this.assignAdmissionExamDateForm.get('careerId')?.value;
+    this.entityData.scheduleId = this.assignAdmissionExamDateForm.get('scheduleId')?.value;
+    const fileRequest = new FileRequest();
+    fileRequest.entityType = "APPLICANT";
+    fileRequest.operationType = "PROVIDER";
+    fileRequest.status = "PENDING";
+    fileRequest.token = this.authService.token;
+    fileRequest.data = this.entityData;
+
+    this.applicantService.sendOrderCandidate(fileRequest).subscribe((response: any) => {
       if (response.success) {
         Swal.fire({
           icon: 'success',

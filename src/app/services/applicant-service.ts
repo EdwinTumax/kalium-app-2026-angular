@@ -3,6 +3,8 @@ import { environment } from '../../environments/environment.prod';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { FileRequest } from '../features/admission-exam/models/file-request.model';
+import { Applicant } from '../features/applicant/models/applicant.model';
+import { ApiResponse } from '../interfaces/ApiResponse.model';
 
 @Injectable({
   providedIn: 'root',
@@ -19,5 +21,10 @@ export class ApplicantService {
   sendOrderCandidate(order: FileRequest): Observable<any> {
     return this.httpClient.post<any>(`${this.host}:${this.port}/${this.path}/applicants`,order);
   }
+
+  getApplicant(fileNumber: string) : Observable<ApiResponse<Applicant>> {
+    return this.httpClient.get<ApiResponse<Applicant>>(`${this.host}:${this.port}/${this.path}/applicants/${fileNumber}`);
+  }
+
 
 }

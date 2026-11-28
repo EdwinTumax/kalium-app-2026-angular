@@ -6,6 +6,6 @@ export class User {
     email?: string;
     password?: string;
     phoneNumber?: string;
-    identityUser?: string;
+    identityUserId?: string;
     roles: string[] = [];
 }

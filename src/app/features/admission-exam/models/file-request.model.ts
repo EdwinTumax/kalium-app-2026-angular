@@ -1,11 +1,9 @@
+import { EntityData } from "./entity-data.model";
+
 export class FileRequest {
-    lastName?: string;
-    firstName?: string;
-    address?: string;
-    phone?: string;
-    email?: string;
+    entityType?: string;
+    operationType?: string;
     status?: string;
-    examId?: string;
-    careerId?: string;
-    scheduleId?: string;
+    token?: string;
+    data?: EntityData;
 }
